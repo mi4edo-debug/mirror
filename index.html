@@ -503,21 +503,38 @@ async function renderCard(){
    let out=[],line="";
    for(const word of text.split(/\s+/)){
     const test=(line+" "+word).trim();
-    if(x.measureText(test).width>maxWidth&&line){out.push(line);line=word;}else line=test;
+    if(x.measureText(test).width>maxWidth&&line){out.push(line);line=word;}
+    else line=test;
    }
-   if(line)out.push(line);return out;
+   if(line)out.push(line);
+   return out;
   };
-  for(chosen=maxSize;chosen>=minSize;chosen-=2){lines=split(chosen);if(lines.length<=maxLines)break;}
+  for(chosen=maxSize;chosen>=minSize;chosen--){
+   lines=split(chosen);
+   let maxWordW=0;
+   for(const line of lines){
+    for(const word of line.split(/\s+/)){
+     const w=x.measureText(word).width;
+     if(w>maxWordW)maxWordW=w;
+    }
+   }
+   const lh=lineHeight*(chosen/maxSize);
+   const totalH=lines.length*lh;
+   if(lines.length<=maxLines && maxWordW<=maxWidth && totalH<=(endY-startY)) break;
+  }
   x.font=`${italic?"italic ":""}${weight} ${chosen}px ${family}`;
-  let lh=lineHeight*(chosen/maxSize),total=lines.length*lh,y=(startY+endY-total)/2+lh/2;
+  let lh=lineHeight*(chosen/maxSize),total=lines.length*lh;
+  let y=(startY+endY-total)/2+lh/2;
   for(const line of lines){x.fillText(line,627,y);y+=lh;}
  }
 
- fitWrap(p[0],"Georgia",600,true,50,30,680,3,60,460,580);
- fitWrap(p[1],"Georgia",500,false,32,22,700,5,46,610,880);
+ // Подняли зоны и сузили ширину — длинный заголовок больше не режется и не задевает сердце
+ fitWrap(p[0],"Georgia",600,true,46,28,640,3,56,380,600);
+ fitWrap(p[1],"Georgia",500,false,28,19,660,5,40,625,900);
 
  return c;
 }
+
 
 function downloadBlob(blob,filename){
  const url=URL.createObjectURL(blob);
